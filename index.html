@@ -20,6 +20,11 @@
   button { font:inherit; margin:6px; padding:14px 28px; border-radius:10px;
            border:2px solid var(--accent); background:var(--accent); color:var(--on); }
   #reset { background:transparent; color:var(--ink); }
+  #game { display:none; width:min(90vw,360px); }
+  body.rest #game { display:block; }
+  body.rest #time { font-size:18vmin; }
+  #area { position:relative; height:220px; border:2px dashed var(--accent); border-radius:10px; }
+  #dot { position:absolute; left:45%; top:40%; width:56px; height:56px; margin:0; padding:0; border-radius:50%; }
 </style>
 </head>
 <body>
@@ -28,6 +33,11 @@
   <div>
     <button id="start">Start</button>
     <button id="reset">Reset</button>
+  </div>
+  <button id="skip">Skip</button>
+  <div id="game">
+    <p>Dot pakdo! Score: <span id="score">0</span></p>
+    <div id="area"><button id="dot" aria-label="Dot"></button></div>
   </div>
   <p>Study sessions finished: <span id="count">0</span></p>
 
@@ -53,7 +63,7 @@
     left = Math.max(0, Math.round((endAt - Date.now()) / 1000));
     if (left === 0) {
       stop();
-      if (!resting) count++;
+      if (!resting) { count++; score = 0; $('score').textContent = 0; }
       resting = !resting;
       left = resting ? REST : STUDY;
       if (navigator.vibrate) navigator.vibrate(500);
@@ -70,6 +80,22 @@
   $('reset').onclick = () => {
     stop();
     left = resting ? REST : STUDY;
+    show();
+  };
+
+  let score = 0;
+  $('dot').onclick = () => {
+    $('score').textContent = ++score;
+    $('dot').style.left = Math.random() * ($('area').clientWidth - 56) + 'px';
+    $('dot').style.top = Math.random() * ($('area').clientHeight - 56) + 'px';
+  };
+
+  $('skip').onclick = () => {
+    stop();
+    resting = !resting;
+    left = resting ? REST : STUDY;
+    score = 0;
+    $('score').textContent = 0;
     show();
   };
 </script>
