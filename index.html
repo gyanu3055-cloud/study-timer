@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Timer</title>
+<style>
+  :root { --bg:#eef3f1; --ink:#14302b; --accent:#0f6b5c; --on:#ffffff; }
+  body.rest { --accent:#8a4b08; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#10201d; --ink:#e4f0ec; --accent:#6fd3bd; --on:#10201d; }
+    body.rest { --accent:#f0b35f; }
+  }
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column;
+         align-items:center; justify-content:center; text-align:center;
+         background:var(--bg); color:var(--ink); font-family:system-ui,sans-serif; }
+  h1 { font-size:1.4rem; }
+  #time { font-size:28vmin; font-weight:700; color:var(--accent);
+          font-variant-numeric:tabular-nums; }
+  button { font:inherit; margin:6px; padding:14px 28px; border-radius:10px;
+           border:2px solid var(--accent); background:var(--accent); color:var(--on); }
+  #reset { background:transparent; color:var(--ink); }
+</style>
+</head>
+<body>
+  <h1 id="mode">Study time</h1>
+  <div id="time">25:00</div>
+  <div>
+    <button id="start">Start</button>
+    <button id="reset">Reset</button>
+  </div>
+  <p>Study sessions finished: <span id="count">0</span></p>
+
+<script>
+  const STUDY = 25 * 60, REST = 5 * 60;
+  let resting = false, left = STUDY, endAt = 0, timer = null, count = 0;
+  const $ = id => document.getElementById(id);
+
+  function show() {
+    const m = String(Math.floor(left / 60)).padStart(2, '0');
+    const s = String(left % 60).padStart(2, '0');
+    $('time').textContent = m + ':' + s;
+    $('mode').textContent = resting ? 'Break time' : 'Study time';
+    $('start').textContent = timer ? 'Pause' : 'Start';
+    $('count').textContent = count;
+    document.body.classList.toggle('rest', resting);
+    document.title = m + ':' + s + ' Study Timer';
+  }
+
+  function stop() { clearInterval(timer); timer = null; }
+
+  function tick() {
+    left = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+    if (left === 0) {
+      stop();
+      if (!resting) count++;
+      resting = !resting;
+      left = resting ? REST : STUDY;
+      if (navigator.vibrate) navigator.vibrate(500);
+    }
+    show();
+  }
+
+  $('start').onclick = () => {
+    if (timer) { tick(); stop(); }
+    else { endAt = Date.now() + left * 1000; timer = setInterval(tick, 250); }
+    show();
+  };
+
+  $('reset').onclick = () => {
+    stop();
+    left = resting ? REST : STUDY;
+    show();
+  };
+</script>
+</body>
+</html>
